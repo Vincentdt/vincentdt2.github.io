@@ -21,7 +21,7 @@ const dirTxt = az => DIRS[round(mod(az, 360) / 45) % 8];
 
 /* ---------- état ---------- */
 const mem = {get(k, d) { try { const v = localStorage.getItem('ciel.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('ciel.' + k, JSON.stringify(v)); } catch {} }};
-const E = {i: clamp(mem.get('lieu', 0), 0, LIEUX.length), lat: mem.get('lat', -22.56), lon: mem.get('lon', 17.08), rouge: mem.get('rouge', false), L: mem.get('L', true), C: mem.get('C', true), E: mem.get('E', true), V: mem.get('V', true), A: mem.get('A', true), X: mem.get('X', 'femme'), R: mem.get('R', 1.25)};
+const E = {i: clamp(mem.get('lieu', 0), 0, LIEUX.length), lat: mem.get('lat', -22.56), lon: mem.get('lon', 17.08), rouge: mem.get('rouge', false), L: mem.get('L', true), C: mem.get('C', true), E: mem.get('E', true), V: mem.get('V', true), A: mem.get('A', !!window.claude), Z: mem.get('Z', true)};
 let lieu, obs, direct = true, tSim = Date.now(), nuits = null, nuitSel = 0;
 let vue = {az: 146, alt: 25, fov: 98}, but = null, vers = null, capteurs = false;
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -405,7 +405,7 @@ function majSuivre() { $('suivre').setAttribute('aria-pressed', capteurs); $('sl
 let tDire;
 function dire(s, ms = 4000) { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(tDire); tDire = setTimeout(() => $('toast').hidden = true, ms); }
 const feuilles = [...document.querySelectorAll('.feuille')];
-function fermer() { taire(); visite = null; for (const f of feuilles) f.hidden = true; $('bas').style.visibility = ''; }
+function fermer() { visite = null; taire(); for (const f of feuilles) f.hidden = true; $('bas').style.visibility = ''; }
 function ouvrir(id) { fermer(); $(id).hidden = false; $('bas').style.visibility = 'hidden'; if (id === 'fT') listeTrouver(); if (id === 'fN') listeNuits(); if (id === 'fC') listeRecaler(); $(id).querySelector('.corps').scrollTop = 0; }
 for (const f of feuilles) f.querySelector('.x').onclick = fermer;
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s !== undefined) e.textContent = s; return e; };
@@ -469,7 +469,7 @@ $('auto').onclick = () => { Object.assign(C, {manuel: false, off: null, n: 0}); 
 $('now').onclick = () => { direct = true; tSim = Date.now(); tMat = -1; statut(); sale = true; if (altSoleil > -6) dire('Il fait encore jour : les étoiles sont là, mais noyées dans la lumière.'); };
 function rouge() { document.documentElement.classList.toggle('rouge', E.rouge); $('rouge').setAttribute('aria-pressed', E.rouge); mem.set('rouge', E.rouge); sale = true; }
 $('rouge').onclick = () => { E.rouge = !E.rouge; rouge(); };
-for (const [id, k] of [['oL', 'L'], ['oC', 'C'], ['oE', 'E'], ['oV', 'V'], ['oA', 'A']]) { const m = () => { $(id).setAttribute('aria-pressed', E[k]); mem.set(k, E[k]); sale = true; }; $(id).onclick = () => { E[k] = !E[k]; m(); }; $(id).setAttribute('aria-pressed', E[k]); }
+for (const [id, k] of [['oL', 'L'], ['oC', 'C'], ['oE', 'E'], ['oV', 'V'], ['oA', 'A'], ['oZ', 'Z']]) { const m = () => { $(id).setAttribute('aria-pressed', E[k]); mem.set(k, E[k]); sale = true; }; $(id).onclick = () => { E[k] = !E[k]; m(); majMusique(); }; $(id).setAttribute('aria-pressed', E[k]); }
 $('lieu').append(...[...LIEUX.map(l => l.nom), 'Autre lieu (coordonnées)'].map((n, i) => { const o = el('option', '', n); o.value = i; return o; }));
 function majLieu() { mem.set('lieu', E.i); mem.set('lat', E.lat); mem.set('lon', E.lon); $('perso').hidden = E.i < LIEUX.length; const k = nuitSel, d = direct; poserLieu(); if (!d) { const N = calculerNuits(); aller(N.length ? debutIdeal(N[min(k, N.length - 1)]) : tSim); } statut(); sale = true; }
 $('lieu').onchange = e => { E.i = +e.target.value; majLieu(); };
@@ -478,41 +478,50 @@ self.direCiel = dire;
 
 /* ---------- histoires et voix ---------- */
 const RECITS = self.HISTOIRES || {};
-const recit = c => { const h = RECITS[c.n] || RECITS[c.c]; return (RECITS[h] || h || '').replace(/ ([:?!])/g, '\u00a0$1'); };
-// Récits enregistrés : un seul fichier par voix, voix.json donne le début et la longueur de chaque extrait.
-const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
-const lecteur = new Audio(), paquets = {};
-let enLecture = null, jeton = 0;
-const empreinte = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
-const paquet = nom => paquets[nom] ??= (async () => {
-  const i = (await (await fetch('voix.json')).json())[nom], x = await fetch(i.fichier); if (!x.ok) throw Error('voix absente');
-  return {i: i.extraits, b: await x.blob(), pret: true};
-})().catch(e => { delete paquets[nom]; throw e; });
-async function extrait(texte) { const p = await paquet(E.X), e = p.i[empreinte(texte)]; if (!e) throw Error('récit non enregistré'); return URL.createObjectURL(p.b.slice(e[0], e[0] + e[1], 'audio/mpeg')); }
-const rythme = () => { lecteur.preservesPitch = lecteur.webkitPreservesPitch = true; lecteur.defaultPlaybackRate = lecteur.playbackRate = E.R; };
-lecteur.onloadedmetadata = lecteur.onplay = rythme;
-function repos() { if (enLecture) { enLecture.textContent = 'Écouter'; enLecture = null; } }
-function taire() { jeton++; repos(); lecteur.pause(); if ('speechSynthesis' in self) speechSynthesis.cancel(); }
-lecteur.onended = () => { if (!lecteur.src.startsWith('data:')) { URL.revokeObjectURL(lecteur.src); repos(); } };
-function synthese(texte, j) { // secours : la voix de l'iPhone
-  if (!('speechSynthesis' in self)) { repos(); return; }
-  const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), n = v => (/premium|enhanced|améliorée/i.test(v.name + v.voiceURI) ? 4 : 0) + (v.localService ? 2 : 0) + (/fr.BE|fr.FR/i.test(v.lang) ? 1 : 0), v = l.sort((a, b) => n(b) - n(a))[0];
-  const u = new SpeechSynthesisUtterance(texte); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = clamp(E.R * .9, .9, 1.3); u.onend = u.onerror = () => { if (j === jeton) repos(); }; speechSynthesis.speak(u); lecteur.u = u;
+const recit = c => { const h = RECITS[c.n] || RECITS[c.c], l = typeof h === 'string' ? RECITS[h] : h; return l && l.map(([t, v]) => [t.replace(/ ([:?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), v]); };
+// Dans Claude, une voix de Claude raconte (réseau nécessaire). Ailleurs et hors ligne, c'est la voix de l'iPhone.
+let voixClaude = null, attenteVoix = null, enLecture = null, boiteLue = null, jeton = 0;
+if (window.claude?.use) attenteVoix = window.claude.use('tts').then(t => { voixClaude = t; t?.onLine?.(({line, id}) => eclairer(+(id ?? line))); }).catch(() => {});
+function ecrire(boite, lignes) { boite.replaceChildren(...(lignes || []).map(([t]) => el('p', '', t))); boite.classList.remove('lit'); }
+function eclairer(n) { if (!boiteLue) return; [...boiteLue.children].forEach((p, k) => p.classList.toggle('on', k === n)); boiteLue.children[n]?.scrollIntoView({block: 'center', behavior: calme ? 'auto' : 'smooth'}); }
+function repos() { if (enLecture) enLecture.textContent = 'Écouter'; boiteLue?.classList.remove('lit'); enLecture = boiteLue = null; majMusique(); }
+function taire() { jeton++; if (enLecture) { try { voixClaude?.stop(); } catch {} if ('speechSynthesis' in self) speechSynthesis.cancel(); } repos(); }
+const parIphone = (lignes, j) => new Promise((ok, non) => {
+  if (!('speechSynthesis' in self)) { non({code: 'absente'}); return; }
+  const n = v => (/premium|enhanced|améliorée/i.test(v.name + v.voiceURI) ? 4 : 0) + (v.localService ? 2 : 0) + (/fr.BE|fr.FR/i.test(v.lang) ? 1 : 0), v = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => n(b) - n(a))[0];
+  self.enoncesCiel = lignes.map(([t, rate], k) => { const u = new SpeechSynthesisUtterance(t); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = rate; u.onstart = () => { if (j === jeton) eclairer(k); }; u.onerror = non; if (k === lignes.length - 1) u.onend = ok; speechSynthesis.speak(u); return u; });
+});
+const PANNES = {rate_limited: 'Trop d’écoutes d’affilée : attends un peu, puis réessaie.', busy: 'Une autre voix est en cours. Réessaie dans un instant.', not_granted: 'La lecture vocale est désactivée pour cette page.'};
+async function raconter(lignes, bouton, boite) {
+  const meme = enLecture === bouton; taire(); if (meme || !lignes) return;
+  const j = jeton; enLecture = bouton; boiteLue = boite; bouton.textContent = 'Arrêter'; boite.classList.add('lit'); majMusique(); envol();
+  try {
+    if (attenteVoix && !voixClaude) await Promise.race([attenteVoix, new Promise(f => setTimeout(f, 4000))]);
+    if (j !== jeton) return;
+    if (voixClaude) await voixClaude.speak(lignes.map(([text, rate], k) => ({text, rate, id: String(k), voice: 'buttery', language: 'fr'}))); else await parIphone(lignes, j);
+    if (j === jeton) envol();
+  } catch (e) { if (j === jeton) dire(PANNES[e?.code] || (voixClaude ? 'La voix s’est arrêtée. Vérifie le réseau et réessaie.' : 'La voix n’a pas démarré. Réessaie.')); }
+  if (j === jeton) repos();
 }
-function raconter(texte, bouton) {
-  const meme = enLecture === bouton; taire(); if (meme || !texte) return;
-  const j = jeton; enLecture = bouton; bouton.textContent = 'Arrêter';
-  if (E.X === 'iphone') { synthese(texte, j); return; }
-  lecteur.src = SILENCE; lecteur.play().catch(() => {}); // iOS n'autorise le son que s'il démarre pendant le toucher
-  extrait(texte).then(u => { if (j !== jeton) { URL.revokeObjectURL(u); return; } lecteur.src = u; rythme(); return lecteur.play(); }).catch(e => { if (j === jeton) synthese(texte, j); });
+
+/* ---------- musique d'étoiles : nappe et clochettes fabriquées dans la page ---------- */
+let ac = null, sortie, echo, pas = 0, enMusique = false, minuteur = 0;
+const NOTES = [587.33, 659.25, 739.99, 880, 987.77, 1174.66, 1318.51, 1479.98];
+function preparerMusique() {
+  ac = new (window.AudioContext || window.webkitAudioContext)(); sortie = ac.createGain(); sortie.gain.value = 0; sortie.connect(ac.destination);
+  const n = ac.sampleRate * 4, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.6; }
+  echo = ac.createConvolver(); echo.buffer = b; const g = ac.createGain(); g.gain.value = .5; echo.connect(g).connect(sortie);
+  for (const [f, v] of [[146.83, .05], [220, .04], [293.66, .032], [369.99, .02], [440.6, .014]]) { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.frequency.value = f; g.gain.value = v; l.frequency.value = .05 + Math.random() * .08; lg.gain.value = v * .55; l.connect(lg).connect(g.gain); o.connect(g); g.connect(sortie); g.connect(echo); o.start(); l.start(); }
 }
-const APERCU = 'Bonsoir ! Lève les yeux, je te raconte le ciel de Namibie.'.replace(' !', '\u00a0!');
-function majVoix() { for (const b of $('voix').children) b.setAttribute('aria-pressed', b.dataset.v === E.X); }
-for (const [v, n] of [['femme', 'Féminine'], ['homme', 'Masculine'], ['iphone', 'iPhone']]) { const b = el('button', '', n); b.dataset.v = v; $('voix').append(b); b.onclick = () => { E.X = v; mem.set('X', v); majVoix(); taire(); raconter(APERCU, $('muet')); dispatchEvent(new Event('voixchoisie')); }; }
-majVoix();
-function majRythme() { for (const b of $('rythme').children) b.setAttribute('aria-pressed', +b.dataset.v === E.R); }
-for (const [v, n] of [[1.1, 'Posé'], [1.25, 'Vif'], [1.4, 'Rapide']]) { const b = el('button', '', n); b.dataset.v = v; $('rythme').append(b); b.onclick = () => { E.R = v; mem.set('R', v); majRythme(); taire(); raconter(APERCU, $('muet')); }; }
-majRythme();
+function clochette(f, t, v) { for (const [m, k, d] of [[1, 1, 2.2], [2.01, .35, 1.3], [4.1, .12, .5]]) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .008); g.gain.exponentialRampToValueAtTime(1e-4, t + d); o.connect(g); g.connect(echo); g.connect(sortie); o.start(t); o.stop(t + d); } }
+const envol = () => { if (enMusique) [0, 2, 4, 6].forEach((n, i) => clochette(NOTES[n], ac.currentTime + i * .09, .03)); };
+function majMusique() {
+  const on = !!(E.Z && (enLecture || visite)); if (on === enMusique) return;
+  if (on && !ac) { try { preparerMusique(); } catch { return; } } enMusique = on; clearInterval(minuteur); if (on) ac.resume();
+  const t = ac.currentTime, g = sortie.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? .55 : 0, t + (on ? 1.8 : 2.8));
+  if (on) minuteur = setInterval(() => { if (Math.random() < .62) { pas = clamp(pas + [-2, -1, 1, 1, 2, 3][floor(Math.random() * 6)], 0, 7); if (pas > 6 && Math.random() < .6) pas = 1; clochette(NOTES[pas], ac.currentTime + .03, .022 + Math.random() * .02); } }, 850);
+  else setTimeout(() => { if (!enMusique) ac.suspend(); }, 3200);
+}
 
 /* ---------- photo : Panasonic GX80 ---------- */
 const POSES = [60, 50, 40, 30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3.2, 2.5, 2, 1.6, 1.3, 1], ISOS = [200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];
@@ -537,9 +546,9 @@ function montrerPhoto(f) {
 $('focales').append(...FOCALES.map(([f]) => { const b = el('button', '', `${f} mm`); b.dataset.f = f; b.onclick = () => montrerPhoto(f); return b; }));
 $('fiche').onclick = () => {
   if (!visee) return; const c = visee, [alt, az] = altAz(hor(c.v)), r = recit(c); ouvrir('fH'); ficheC = c;
-  $('hT').textContent = c.n; $('hS').textContent = `${c.s} · ${round(alt)}° de haut, ${dirTxt(az)}`; $('hR').textContent = r || ''; $('hR').hidden = !r; $('hB').hidden = !r; if (r && E.X !== 'iphone') paquet(E.X).catch(() => {}); montrerPhoto(focaleIdeale(c.n));
+  $('hT').textContent = c.n; $('hS').textContent = `${c.s} · ${round(alt)}° de haut, ${dirTxt(az)}`; ecrire($('hR'), r); $('hR').hidden = $('hB').hidden = !r; montrerPhoto(focaleIdeale(c.n));
 };
-$('lire').onclick = () => raconter($('hR').textContent, $('lire'));
+$('lire').onclick = () => raconter(recit(ficheC), $('lire'), $('hR'));
 
 /* ---------- visite guidée ---------- */
 let visite = null;
@@ -549,15 +558,15 @@ function lancerVisite() {
   const e = ETAPES.map(n => l.find(c => c.n === n)).filter(Boolean).map(c => { const [alt, az] = altAz(hor(c.v())); return {...c, alt, az}; }).filter(c => c.alt > (c.b ? 8 : 13)).slice(0, 7);
   if (!e.length) { dire('Rien à montrer à cette heure. Choisis une nuit dans « Nuits ».'); return; }
   const a0 = altAz(F)[1]; e.sort((a, b) => mod(a.az - a0 + 30, 360) - mod(b.az - a0 + 30, 360));
-  ouvrir('fV'); visite = {e, i: 0}; etape();
+  ouvrir('fV'); visite = {e, i: 0}; majMusique(); etape();
 }
 function etape() {
   const {e, i} = visite, c = e[i], [alt, az] = altAz(hor(c.v()));
   but = c; if (!capteurs) { vers = {az, alt: min(alt, 85)}; elan = null; vue.fov = c.n === 'Voie lactée' ? 110 : 88; }
-  $('vT').textContent = c.n; $('vS').textContent = `Étape ${i + 1} sur ${e.length} · ${round(alt)}° de haut, ${dirTxt(az)}${capteurs ? '. Suis la flèche.' : ''}`; $('vR').textContent = recit(c); $('vN').textContent = i + 1 < e.length ? 'Suivant' : 'Terminer';
-  $('fV').querySelector('.corps').scrollTop = 0; taire(); if (E.A) raconter($('vR').textContent, $('vL')); sale = true;
+  $('vT').textContent = c.n; $('vS').textContent = `Étape ${i + 1} sur ${e.length} · ${round(alt)}° de haut, ${dirTxt(az)}${capteurs ? '. Suis la flèche.' : ''}`; ecrire($('vR'), recit(c)); $('vN').textContent = i + 1 < e.length ? 'Suivant' : 'Terminer';
+  $('fV').querySelector('.corps').scrollTop = 0; taire(); if (E.A) raconter(recit(c), $('vL'), $('vR')); sale = true;
 }
-$('bV').onclick = lancerVisite; $('vL').onclick = () => raconter($('vR').textContent, $('vL'));
+$('bV').onclick = lancerVisite; $('vL').onclick = () => raconter(recit(visite.e[visite.i]), $('vL'), $('vR'));
 $('vN').onclick = () => { if (++visite.i < visite.e.length) etape(); else { but = null; fermer(); sale = true; } };
 $('fV').querySelector('.x').onclick = () => { but = null; fermer(); sale = true; };
 addEventListener('pagehide', taire);

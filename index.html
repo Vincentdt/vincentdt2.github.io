@@ -109,10 +109,10 @@ option{color:#111}.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}.deu
 .plein{width:100%;background:var(--hot);color:var(--onhot);border-radius:16px;min-height:52px;font-weight:600;font-size:17px;margin-top:6px}
 ol{margin:0 0 14px;padding-left:22px}ol li{padding:4px 0 4px 4px}
 #url{overflow-wrap:anywhere;color:var(--ink);-webkit-user-select:all;user-select:all}
-.recit{color:var(--ink)!important;font-size:18px!important;line-height:1.45;margin:2px 0 14px!important}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.duo .plein{margin:0}.doux{background:var(--field)!important;color:var(--ink)!important}
+.recit{margin:2px 0 14px}.recit p{color:var(--ink)!important;font-size:19px!important;line-height:1.45;margin:0 0 12px!important;transition:opacity .5s}.recit.lit p{opacity:.42}.recit.lit p.on{opacity:1}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.duo .plein{margin:0}#fV .duo{position:sticky;bottom:0;margin:0;padding:12px 0 calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--sheet)}#fV .corps{padding-bottom:0}.doux{background:var(--field)!important;color:var(--ink)!important}
 .feuille h3{font-size:19px;font-weight:500;margin:4px 0 8px}
-.focales{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}.trois{grid-template-columns:repeat(3,1fr)}.focales button{border-radius:12px;background:var(--field);font-size:15px}.focales button[aria-pressed=true]{background:var(--hot);color:var(--onhot);font-weight:600}
+.focales{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}.focales button{border-radius:12px;background:var(--field);font-size:15px}.focales button[aria-pressed=true]{background:var(--hot);color:var(--onhot);font-weight:600}
 .expo{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin:0 0 10px}.expo div{line-height:1.15}.expo b{display:block;font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}.expo span{font-size:14px;color:var(--dim)}
 .src{font-size:13px!important;margin-top:18px!important}
 </style>
@@ -125,20 +125,18 @@ ol{margin:0 0 14px;padding-left:22px}ol li{padding:4px 0 4px 4px}
   <label class="champ">Où es-tu ? Le lieu le plus proche suffit.<select id="lieu"></select></label>
   <div class="deux" id="perso" hidden><label class="champ">Latitude (sud = négatif)<input type="text" id="lat" inputmode="text" autocomplete="off"></label><label class="champ">Longitude<input type="text" id="lon" inputmode="text" autocomplete="off"></label></div>
   <button class="plein doux" id="gps" style="margin:0 0 16px" hidden>Utiliser ma position GPS</button>
-  <button class="bascule" id="oL">Lignes des constellations</button><button class="bascule" id="oC">Noms des constellations</button><button class="bascule" id="oE">Noms des étoiles et objets</button><button class="bascule" id="oV">Voie lactée</button><button class="bascule" id="oA">Voix pendant la visite</button>
-  <h3 style="margin:16px 0 8px">Voix qui raconte</h3><div class="focales trois" id="voix"></div>
-  <h3 style="margin:4px 0 8px">Rythme</h3><div class="focales trois" id="rythme"></div><span id="muet" hidden></span>
+  <button class="bascule" id="oL">Lignes des constellations</button><button class="bascule" id="oC">Noms des constellations</button><button class="bascule" id="oE">Noms des étoiles et objets</button><button class="bascule" id="oV">Voie lactée</button><button class="bascule" id="oA">Voix pendant la visite</button><button class="bascule" id="oZ">Musique d’étoiles</button>
   <p id="etat" style="margin-top:18px;color:var(--ink)">Mise en mémoire du ciel en cours…</p>
-  <p class="src">Étoiles et constellations : d3-celestial (Olaf Frohn). Positions du Soleil, de la Lune et des planètes : Astronomy Engine (Don Cross). Le relief des dunes et la texture de la Voie lactée sont dessinés. Récits d’Afrique australe : d’après « African Ethnoastronomy » de l’Astronomical Society of Southern Africa et les extraits de l’observatoire sud-africain repris par les Royal Museums Greenwich. Voix de synthèse : Supertonic 3 (Supertone).</p></div></section>
+  <p class="src">Étoiles et constellations : d3-celestial (Olaf Frohn). Positions du Soleil, de la Lune et des planètes : Astronomy Engine (Don Cross). Le relief des dunes et la texture de la Voie lactée sont dessinés. Récits d’Afrique australe : d’après « African Ethnoastronomy » de l’Astronomical Society of Southern Africa et les extraits de l’observatoire sud-africain repris par les Royal Museums Greenwich. Les contes sont librement brodés.</p></div></section>
 <section class="feuille" id="fH" role="dialog" aria-label="Fiche" hidden><header><h2 id="hT"></h2><button class="x" aria-label="Fermer">×</button></header><div class="corps">
-  <p id="hS"></p><p class="recit" id="hR"></p>
-  <div id="hB"><button class="plein doux" id="lire" style="margin:0 0 18px">Écouter</button></div>
+  <p id="hS"></p>
+  <div id="hB"><button class="plein" id="lire" style="margin:0 0 14px">Écouter</button></div><div class="recit" id="hR"></div>
   <h3>Avec le GX80</h3><div class="focales" id="focales"></div>
   <div class="expo"><div><b id="xT"></b><span>pose</span></div><div><b id="xF"></b><span>ouverture</span></div><div><b id="xI"></b><span>ISO</span></div></div>
   <p id="xN" style="color:var(--ink)"></p>
   <p>Trépied, mode M, RAW, stabilisateur coupé, retardateur 2 s. Mise au point manuelle : agrandis une étoile brillante à l’écran et rends-la la plus petite possible. Le zoom 12-32 mm n’a pas de bague, tout se fait sur l’écran.</p></div></section>
 <section class="feuille" id="fV" role="dialog" aria-label="Visite guidée" hidden><header><h2 id="vT"></h2><button class="x" aria-label="Quitter la visite">×</button></header><div class="corps">
-  <p id="vS"></p><p class="recit" id="vR"></p>
+  <p id="vS"></p><div class="recit" id="vR"></div>
   <div class="duo"><button class="plein doux" id="vL">Écouter</button><button class="plein" id="vN">Suivant</button></div></div></section>
 <section class="feuille" id="fC" role="dialog" aria-label="Recaler" hidden><header><h2>Recaler le ciel</h2><button class="x" aria-label="Fermer">×</button></header><div class="corps"><p>Mets un astre que tu reconnais au centre du cercle, dans le vrai ciel, puis touche son nom ici.</p><div id="listeC"></div><button class="plein" id="auto">Revenir à la boussole</button></div></section>
 <section class="feuille" id="fS" role="dialog" aria-label="Mouvement bloqué" hidden><header><h2>Le mouvement est bloqué</h2><button class="x" aria-label="Fermer">×</button></header><div class="corps"><p>L’iPhone n’a pas donné accès à ses capteurs.</p><ol><li>Ferme complètement cette page ou cette app, puis rouvre-la.</li><li>Touche « Suivre l’iPhone ».</li><li>Choisis « Autoriser » quand l’iPhone le demande.</li></ol><p>En attendant, tu peux explorer le ciel en glissant du doigt.</p></div></section>
