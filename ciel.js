@@ -21,7 +21,7 @@ const dirTxt = az => DIRS[round(mod(az, 360) / 45) % 8];
 
 /* ---------- état ---------- */
 const mem = {get(k, d) { try { const v = localStorage.getItem('ciel.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('ciel.' + k, JSON.stringify(v)); } catch {} }};
-const E = {i: clamp(mem.get('lieu', 0), 0, LIEUX.length), lat: mem.get('lat', -22.56), lon: mem.get('lon', 17.08), rouge: mem.get('rouge', false), L: mem.get('L', true), C: mem.get('C', true), E: mem.get('E', true), V: mem.get('V', true), A: mem.get('A', true)};
+const E = {i: clamp(mem.get('lieu', 0), 0, LIEUX.length), lat: mem.get('lat', -22.56), lon: mem.get('lon', 17.08), rouge: mem.get('rouge', false), L: mem.get('L', true), C: mem.get('C', true), E: mem.get('E', true), V: mem.get('V', true), A: mem.get('A', true), X: mem.get('X', 'femme')};
 let lieu, obs, direct = true, tSim = Date.now(), nuits = null, nuitSel = 0;
 let vue = {az: 146, alt: 25, fov: 98}, but = null, vers = null, capteurs = false;
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -479,16 +479,35 @@ self.direCiel = dire;
 /* ---------- histoires et voix ---------- */
 const RECITS = self.HISTOIRES || {};
 const recit = c => { const h = RECITS[c.n] || RECITS[c.c]; return (RECITS[h] || h || '').replace(/ ([:?!])/g, '\u00a0$1'); };
-const voixOk = 'speechSynthesis' in self;
-let enLecture = null;
-function meilleureVoix() { const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), n = v => (/premium|enhanced|améliorée/i.test(v.name + v.voiceURI) ? 4 : 0) + (v.localService ? 2 : 0) + (/fr.BE|fr.FR/i.test(v.lang) ? 1 : 0); return l.sort((a, b) => n(b) - n(a))[0]; }
-function taire() { if (enLecture) { const b = enLecture; enLecture = null; b.textContent = 'Écouter'; } if (voixOk) speechSynthesis.cancel(); }
-function raconter(texte, bouton) {
-  const meme = enLecture === bouton; taire(); if (meme || !voixOk || !texte) return;
-  const u = new SpeechSynthesisUtterance(texte), v = meilleureVoix(); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = .95;
-  u.onend = u.onerror = () => { if (enLecture === bouton && bouton.lu === u) { enLecture = null; bouton.textContent = 'Écouter'; } };
-  bouton.lu = u; enLecture = bouton; bouton.textContent = 'Arrêter'; speechSynthesis.speak(u);
+// Récits enregistrés : un seul fichier par voix, voix.json donne le début et la longueur de chaque extrait.
+const SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+const lecteur = new Audio(), paquets = {};
+let enLecture = null, jeton = 0;
+const empreinte = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const paquet = nom => paquets[nom] ??= (async () => {
+  const i = (await (await fetch('voix.json')).json())[nom], x = await fetch(i.fichier); if (!x.ok) throw Error('voix absente');
+  return {i: i.extraits, b: await x.blob(), pret: true};
+})().catch(e => { delete paquets[nom]; throw e; });
+async function extrait(texte) { const p = await paquet(E.X), e = p.i[empreinte(texte)]; if (!e) throw Error('récit non enregistré'); return URL.createObjectURL(p.b.slice(e[0], e[0] + e[1], 'audio/mpeg')); }
+function repos() { if (enLecture) { enLecture.textContent = 'Écouter'; enLecture = null; } }
+function taire() { jeton++; repos(); lecteur.pause(); if ('speechSynthesis' in self) speechSynthesis.cancel(); }
+lecteur.onended = () => { if (!lecteur.src.startsWith('data:')) { URL.revokeObjectURL(lecteur.src); repos(); } };
+function synthese(texte, j) { // secours : la voix de l'iPhone
+  if (!('speechSynthesis' in self)) { repos(); return; }
+  const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), n = v => (/premium|enhanced|améliorée/i.test(v.name + v.voiceURI) ? 4 : 0) + (v.localService ? 2 : 0) + (/fr.BE|fr.FR/i.test(v.lang) ? 1 : 0), v = l.sort((a, b) => n(b) - n(a))[0];
+  const u = new SpeechSynthesisUtterance(texte); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = .95; u.onend = u.onerror = () => { if (j === jeton) repos(); }; speechSynthesis.speak(u); lecteur.u = u;
 }
+function raconter(texte, bouton) {
+  const meme = enLecture === bouton; taire(); if (meme || !texte) return;
+  const j = jeton; enLecture = bouton; bouton.textContent = 'Arrêter';
+  if (E.X === 'iphone') { synthese(texte, j); return; }
+  lecteur.src = SILENCE; lecteur.play().catch(() => {}); // iOS n'autorise le son que s'il démarre pendant le toucher
+  extrait(texte).then(u => { if (j !== jeton) { URL.revokeObjectURL(u); return; } lecteur.src = u; return lecteur.play(); }).catch(e => { if (j === jeton) synthese(texte, j); });
+}
+const APERCU = 'Bonsoir ! Lève les yeux, je te raconte le ciel de Namibie.'.replace(' !', '\u00a0!');
+function majVoix() { for (const b of $('voix').children) b.setAttribute('aria-pressed', b.dataset.v === E.X); }
+for (const [v, n] of [['femme', 'Féminine'], ['homme', 'Masculine'], ['iphone', 'iPhone']]) { const b = el('button', '', n); b.dataset.v = v; $('voix').append(b); b.onclick = () => { E.X = v; mem.set('X', v); majVoix(); taire(); raconter(APERCU, $('muet')); dispatchEvent(new Event('voixchoisie')); }; }
+majVoix();
 
 /* ---------- photo : Panasonic GX80 ---------- */
 const POSES = [60, 50, 40, 30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3.2, 2.5, 2, 1.6, 1.3, 1], ISOS = [200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];
@@ -513,7 +532,7 @@ function montrerPhoto(f) {
 $('focales').append(...FOCALES.map(([f]) => { const b = el('button', '', `${f} mm`); b.dataset.f = f; b.onclick = () => montrerPhoto(f); return b; }));
 $('fiche').onclick = () => {
   if (!visee) return; const c = visee, [alt, az] = altAz(hor(c.v)), r = recit(c); ouvrir('fH'); ficheC = c;
-  $('hT').textContent = c.n; $('hS').textContent = `${c.s} · ${round(alt)}° de haut, ${dirTxt(az)}`; $('hR').textContent = r || ''; $('hR').hidden = !r; $('hB').hidden = !r || !voixOk; montrerPhoto(focaleIdeale(c.n));
+  $('hT').textContent = c.n; $('hS').textContent = `${c.s} · ${round(alt)}° de haut, ${dirTxt(az)}`; $('hR').textContent = r || ''; $('hR').hidden = !r; $('hB').hidden = !r; if (r && E.X !== 'iphone') paquet(E.X).catch(() => {}); montrerPhoto(focaleIdeale(c.n));
 };
 $('lire').onclick = () => raconter($('hR').textContent, $('lire'));
 
@@ -530,7 +549,7 @@ function lancerVisite() {
 function etape() {
   const {e, i} = visite, c = e[i], [alt, az] = altAz(hor(c.v()));
   but = c; if (!capteurs) { vers = {az, alt: min(alt, 85)}; elan = null; vue.fov = c.n === 'Voie lactée' ? 110 : 88; }
-  $('vT').textContent = c.n; $('vS').textContent = `Étape ${i + 1} sur ${e.length} · ${round(alt)}° de haut, ${dirTxt(az)}${capteurs ? '. Suis la flèche.' : ''}`; $('vR').textContent = recit(c); $('vN').textContent = i + 1 < e.length ? 'Suivant' : 'Terminer'; $('vL').hidden = !voixOk;
+  $('vT').textContent = c.n; $('vS').textContent = `Étape ${i + 1} sur ${e.length} · ${round(alt)}° de haut, ${dirTxt(az)}${capteurs ? '. Suis la flèche.' : ''}`; $('vR').textContent = recit(c); $('vN').textContent = i + 1 < e.length ? 'Suivant' : 'Terminer';
   $('fV').querySelector('.corps').scrollTop = 0; taire(); if (E.A) raconter($('vR').textContent, $('vL')); sale = true;
 }
 $('bV').onclick = lancerVisite; $('vL').onclick = () => raconter($('vR').textContent, $('vL'));

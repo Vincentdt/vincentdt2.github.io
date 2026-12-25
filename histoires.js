@@ -1,7 +1,7 @@
 // Histoires lues à voix haute. Clés : nom de l'astre, ou code de la constellation.
 {
 const lacaille = 'Une constellation sans légende antique : l’astronome français Nicolas-Louis de Lacaille l’a dessinée vers 1751, depuis Le Cap. Il a rempli les vides du ciel austral avec les outils de son siècle.';
-const marins = 'Les Grecs ne l’ont jamais vue. Elle a été tracée à la fin du seizième siècle par des navigateurs hollandais en route vers les Indes, qui ont peuplé le ciel du sud d’animaux exotiques.';
+const marins = 'Les Grecs ne l’ont jamais vue. Des navigateurs hollandais en route vers les Indes l’ont tracée à la fin du seizième siècle, en peuplant le ciel du sud d’oiseaux, de poissons et d’autres animaux lointains.';
 const argo = 'Un morceau d’Argo, le navire de Jason et de sa quête de la Toison d’or. La constellation était si grande que les astronomes l’ont découpée en trois : la Carène, la Poupe et les Voiles.';
 self.HISTOIRES = {
 'Croix du Sud': 'C’est la plus petite des 88 constellations, et la plus célèbre du sud. Pour les Sotho, les Tswana et les Venda, ses étoiles sont des girafes. Les San du peuple Xam y voyaient plutôt trois lionnes. Elle sert aussi de boussole : prolonge son grand axe d’environ quatre fois et demie sa longueur, et tu tombes sur le pôle sud du ciel.',
@@ -9,7 +9,7 @@ self.HISTOIRES = {
 'Canopus': 'La deuxième étoile la plus brillante du ciel, et elle ne se lève jamais en Belgique. Certains San l’appelaient l’étoile des œufs de fourmis, parce qu’elle brillait à la saison où l’on en trouvait beaucoup. Chez les Sotho, celui qui la voyait revenir le premier à l’aube recevait une vache du chef.',
 'Achernar': 'Elle marque la fin du fleuve céleste, l’Éridan. Les Sotho et les Tswana l’appellent la petite corne. Elle tourne sur elle-même si vite qu’elle en est tout aplatie : c’est l’une des étoiles les moins rondes que l’on connaisse.',
 'Sirius': 'L’étoile la plus brillante de toute la nuit. Elle paraît si vive surtout parce qu’elle est proche : sa lumière est partie il y a un peu plus de huit ans et demi. Près de l’horizon, elle scintille en rouge, vert et bleu. Ce n’est pas elle qui change, c’est notre atmosphère qui remue.',
-'Pléiades': 'Les Nama, qui vivent en Namibie, y voient des femmes mariées au même chasseur, Aldébaran. Elles l’envoient chasser trois zèbres : la ceinture d’Orion. Il tire, et il rate. Sa flèche est tombée tout près d’un lion, Bételgeuse. Alors, il n’ose ni la reprendre, ni rentrer les mains vides. Il attend toujours. Combien d’étoiles comptes-tu à l’œil nu ?',
+'Pléiades': 'Les Nama, qui vivent en Namibie, y voient des femmes mariées au même chasseur, Aldébaran. Elles l’envoient chasser trois zèbres : la ceinture d’Orion. Il tire, mais il manque sa cible. Sa flèche est tombée tout près d’un lion, Bételgeuse. Alors, il n’ose ni la reprendre, ni rentrer les mains vides. Il attend toujours. Combien d’étoiles comptes-tu à l’œil nu ?',
 'Aldébaran': 'L’œil rouge du Taureau. Pour les Nama, c’est le chasseur malchanceux de l’histoire des Pléiades : il a manqué ses trois zèbres et n’ose pas rentrer chez ses femmes. Dans d’autres récits san, c’est une antilope, un bubale mâle.',
 'Bételgeuse': 'Une étoile géante, si grosse qu’à la place du Soleil elle avalerait la Terre et Mars. Dans la légende nama des trois zèbres, c’est le lion qui guette le même troupeau que le chasseur. Un jour, elle explosera, et on la verra en plein jour.',
 'Orion': 'Vu d’ici, le chasseur grec a la tête en bas. Ses trois étoiles alignées sont trois zèbres pour les Nama. Les Tswana y voient trois cochons sauvages, poursuivis par trois chiens : les petites étoiles juste à côté. Une même figure, et trois histoires de chasse.',
@@ -36,7 +36,7 @@ Men: 'La seule constellation nommée d’après un lieu réel : la montagne de l
 Ant: lacaille, Cae: lacaille, Cir: lacaille, For: lacaille, Hor: lacaille, Mic: lacaille, Nor: lacaille, Oct: lacaille + ' L’Octant contient le pôle sud du ciel : tout tourne autour de lui.', Pic: lacaille, Pyx: lacaille, Ret: lacaille, Scl: lacaille, Tel: lacaille,
 Aps: marins, Cha: marins, Dor: marins, Gru: marins, Hyi: marins, Ind: marins, Mus: marins, Pav: marins, Phe: marins, TrA: marins, Vol: marins,
 Eri: 'Un fleuve d’étoiles qui serpente depuis le pied d’Orion jusqu’à Achernar, tout au sud. Depuis la Belgique, on ne voit jamais son embouchure.',
-CMa: 'Le chien de chasse d’Orion. Sirius brille sur son poitrail. À quelques degrés de là, une jumelle suffit pour voir l’amas M41.',
+CMa: 'Le chien de chasse d’Orion. Sirius brille sur son poitrail. À quelques degrés de là, de simples jumelles montrent un joli amas d’étoiles.',
 Tau: 'Zeus déguisé en taureau pour enlever Europe. Son œil est Aldébaran, et les Pléiades brillent sur son épaule.',
 Cet: 'Le monstre marin envoyé dévorer Andromède. Il cache Mira, une étoile qui disparaît à l’œil nu puis revient, en onze mois environ.',
 Leo: 'Le lion de Némée, vaincu par Hercule. Vu d’ici, il est couché sur le dos.',
