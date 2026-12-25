@@ -21,7 +21,7 @@ const dirTxt = az => DIRS[round(mod(az, 360) / 45) % 8];
 
 /* ---------- état ---------- */
 const mem = {get(k, d) { try { const v = localStorage.getItem('ciel.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('ciel.' + k, JSON.stringify(v)); } catch {} }};
-const E = {i: clamp(mem.get('lieu', 0), 0, LIEUX.length), lat: mem.get('lat', -22.56), lon: mem.get('lon', 17.08), rouge: mem.get('rouge', false), L: mem.get('L', true), C: mem.get('C', true), E: mem.get('E', true), V: mem.get('V', true), A: mem.get('A', true), X: mem.get('X', 'femme')};
+const E = {i: clamp(mem.get('lieu', 0), 0, LIEUX.length), lat: mem.get('lat', -22.56), lon: mem.get('lon', 17.08), rouge: mem.get('rouge', false), L: mem.get('L', true), C: mem.get('C', true), E: mem.get('E', true), V: mem.get('V', true), A: mem.get('A', true), X: mem.get('X', 'femme'), R: mem.get('R', 1.25)};
 let lieu, obs, direct = true, tSim = Date.now(), nuits = null, nuitSel = 0;
 let vue = {az: 146, alt: 25, fov: 98}, but = null, vers = null, capteurs = false;
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -489,25 +489,30 @@ const paquet = nom => paquets[nom] ??= (async () => {
   return {i: i.extraits, b: await x.blob(), pret: true};
 })().catch(e => { delete paquets[nom]; throw e; });
 async function extrait(texte) { const p = await paquet(E.X), e = p.i[empreinte(texte)]; if (!e) throw Error('récit non enregistré'); return URL.createObjectURL(p.b.slice(e[0], e[0] + e[1], 'audio/mpeg')); }
+const rythme = () => { lecteur.preservesPitch = lecteur.webkitPreservesPitch = true; lecteur.defaultPlaybackRate = lecteur.playbackRate = E.R; };
+lecteur.onloadedmetadata = lecteur.onplay = rythme;
 function repos() { if (enLecture) { enLecture.textContent = 'Écouter'; enLecture = null; } }
 function taire() { jeton++; repos(); lecteur.pause(); if ('speechSynthesis' in self) speechSynthesis.cancel(); }
 lecteur.onended = () => { if (!lecteur.src.startsWith('data:')) { URL.revokeObjectURL(lecteur.src); repos(); } };
 function synthese(texte, j) { // secours : la voix de l'iPhone
   if (!('speechSynthesis' in self)) { repos(); return; }
   const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)), n = v => (/premium|enhanced|améliorée/i.test(v.name + v.voiceURI) ? 4 : 0) + (v.localService ? 2 : 0) + (/fr.BE|fr.FR/i.test(v.lang) ? 1 : 0), v = l.sort((a, b) => n(b) - n(a))[0];
-  const u = new SpeechSynthesisUtterance(texte); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = .95; u.onend = u.onerror = () => { if (j === jeton) repos(); }; speechSynthesis.speak(u); lecteur.u = u;
+  const u = new SpeechSynthesisUtterance(texte); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = clamp(E.R * .9, .9, 1.3); u.onend = u.onerror = () => { if (j === jeton) repos(); }; speechSynthesis.speak(u); lecteur.u = u;
 }
 function raconter(texte, bouton) {
   const meme = enLecture === bouton; taire(); if (meme || !texte) return;
   const j = jeton; enLecture = bouton; bouton.textContent = 'Arrêter';
   if (E.X === 'iphone') { synthese(texte, j); return; }
   lecteur.src = SILENCE; lecteur.play().catch(() => {}); // iOS n'autorise le son que s'il démarre pendant le toucher
-  extrait(texte).then(u => { if (j !== jeton) { URL.revokeObjectURL(u); return; } lecteur.src = u; return lecteur.play(); }).catch(e => { if (j === jeton) synthese(texte, j); });
+  extrait(texte).then(u => { if (j !== jeton) { URL.revokeObjectURL(u); return; } lecteur.src = u; rythme(); return lecteur.play(); }).catch(e => { if (j === jeton) synthese(texte, j); });
 }
 const APERCU = 'Bonsoir ! Lève les yeux, je te raconte le ciel de Namibie.'.replace(' !', '\u00a0!');
 function majVoix() { for (const b of $('voix').children) b.setAttribute('aria-pressed', b.dataset.v === E.X); }
 for (const [v, n] of [['femme', 'Féminine'], ['homme', 'Masculine'], ['iphone', 'iPhone']]) { const b = el('button', '', n); b.dataset.v = v; $('voix').append(b); b.onclick = () => { E.X = v; mem.set('X', v); majVoix(); taire(); raconter(APERCU, $('muet')); dispatchEvent(new Event('voixchoisie')); }; }
 majVoix();
+function majRythme() { for (const b of $('rythme').children) b.setAttribute('aria-pressed', +b.dataset.v === E.R); }
+for (const [v, n] of [[1.1, 'Posé'], [1.25, 'Vif'], [1.4, 'Rapide']]) { const b = el('button', '', n); b.dataset.v = v; $('rythme').append(b); b.onclick = () => { E.R = v; mem.set('R', v); majRythme(); taire(); raconter(APERCU, $('muet')); }; }
+majRythme();
 
 /* ---------- photo : Panasonic GX80 ---------- */
 const POSES = [60, 50, 40, 30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3.2, 2.5, 2, 1.6, 1.3, 1], ISOS = [200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];

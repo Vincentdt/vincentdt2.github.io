@@ -1,5 +1,5 @@
 // Mémoire hors ligne. Le nom change à chaque version, ce qui remplace l'ancienne d'un bloc.
-const NOM = 'ciel-06c6e3cda9';
+const NOM = 'ciel-2ae4c1c690';
 const FICHIERS = ["./", "index.html", "histoires.js", "voix.json", "ciel.js", "hors-ligne.js", "astronomy.js", "ciel.json", "voie-lactee.jpg", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png", "jost-latin-400-normal.woff2", "jost-latin-500-normal.woff2", "jost-latin-600-normal.woff2"];
 const VOIX = ["voix-femme-8ea42d2f.mp3", "voix-homme-3a143a80.mp3"];
 self.addEventListener('install', e => e.waitUntil(caches.open(NOM).then(c => c.addAll(FICHIERS.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
