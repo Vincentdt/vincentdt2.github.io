@@ -1,0 +1,53 @@
+// Histoires lues à voix haute. Clés : nom de l'astre, ou code de la constellation.
+{
+const lacaille = 'Une constellation sans légende antique : l’astronome français Nicolas-Louis de Lacaille l’a dessinée vers 1751, depuis Le Cap. Il a rempli les vides du ciel austral avec les outils de son siècle.';
+const marins = 'Les Grecs ne l’ont jamais vue. Elle a été tracée à la fin du seizième siècle par des navigateurs hollandais en route vers les Indes, qui ont peuplé le ciel du sud d’animaux exotiques.';
+const argo = 'Un morceau d’Argo, le navire de Jason et de sa quête de la Toison d’or. La constellation était si grande que les astronomes l’ont découpée en trois : la Carène, la Poupe et les Voiles.';
+self.HISTOIRES = {
+'Croix du Sud': 'C’est la plus petite des 88 constellations, et la plus célèbre du sud. Pour les Sotho, les Tswana et les Venda, ses étoiles sont des girafes. Les San du peuple Xam y voyaient plutôt trois lionnes. Elle sert aussi de boussole : prolonge son grand axe d’environ quatre fois et demie sa longueur, et tu tombes sur le pôle sud du ciel.',
+'Alpha du Centaure': 'Voici l’étoile la plus proche que tu puisses voir la nuit : sa lumière met un peu plus de quatre ans à arriver. Avec Hadar, sa voisine, elle pointe vers la Croix du Sud. Les San y voyaient deux lions mâles. Autrefois, c’étaient des hommes, mais une jeune fille magicienne les a changés en étoiles.',
+'Canopus': 'La deuxième étoile la plus brillante du ciel, et elle ne se lève jamais en Belgique. Certains San l’appelaient l’étoile des œufs de fourmis, parce qu’elle brillait à la saison où l’on en trouvait beaucoup. Chez les Sotho, celui qui la voyait revenir le premier à l’aube recevait une vache du chef.',
+'Achernar': 'Elle marque la fin du fleuve céleste, l’Éridan. Les Sotho et les Tswana l’appellent la petite corne. Elle tourne sur elle-même si vite qu’elle en est tout aplatie : c’est l’une des étoiles les moins rondes que l’on connaisse.',
+'Sirius': 'L’étoile la plus brillante de toute la nuit. Elle paraît si vive surtout parce qu’elle est proche : sa lumière est partie il y a un peu plus de huit ans et demi. Près de l’horizon, elle scintille en rouge, vert et bleu. Ce n’est pas elle qui change, c’est notre atmosphère qui remue.',
+'Pléiades': 'Les Nama, qui vivent en Namibie, y voient des femmes mariées au même chasseur, Aldébaran. Elles l’envoient chasser trois zèbres : la ceinture d’Orion. Il tire, et il rate. Sa flèche est tombée tout près d’un lion, Bételgeuse. Alors, il n’ose ni la reprendre, ni rentrer les mains vides. Il attend toujours. Combien d’étoiles comptes-tu à l’œil nu ?',
+'Aldébaran': 'L’œil rouge du Taureau. Pour les Nama, c’est le chasseur malchanceux de l’histoire des Pléiades : il a manqué ses trois zèbres et n’ose pas rentrer chez ses femmes. Dans d’autres récits san, c’est une antilope, un bubale mâle.',
+'Bételgeuse': 'Une étoile géante, si grosse qu’à la place du Soleil elle avalerait la Terre et Mars. Dans la légende nama des trois zèbres, c’est le lion qui guette le même troupeau que le chasseur. Un jour, elle explosera, et on la verra en plein jour.',
+'Orion': 'Vu d’ici, le chasseur grec a la tête en bas. Ses trois étoiles alignées sont trois zèbres pour les Nama. Les Tswana y voient trois cochons sauvages, poursuivis par trois chiens : les petites étoiles juste à côté. Une même figure, et trois histoires de chasse.',
+'Nébuleuse d’Orion': 'La tache floue près des trois étoiles alignées, c’est une pouponnière. Des centaines d’étoiles y naissent en ce moment dans un nuage de gaz, à environ 1 350 années-lumière. C’est l’une des plus belles cibles pour ton zoom.',
+'Grand Nuage de Magellan': 'On dirait un petit nuage oublié par le vent. C’est une autre galaxie, avec des milliards d’étoiles. Sa lumière a voyagé environ 160 000 ans avant d’arriver dans ton œil. Pour les San, les nuages de Magellan sont des steenboks, de petites antilopes que tu peux croiser ici en plein jour.',
+'Petit Nuage de Magellan': 'Une petite galaxie voisine, à environ 200 000 années-lumière. Les San y voyaient un steenbok, comme dans le Grand Nuage. Le point flou juste à côté n’en fait pas partie : c’est l’amas 47 Tucanae, bien plus près de nous.',
+'47 Tucanae': 'Une boule de près d’un million d’étoiles, serrées les unes contre les autres, à près de 15 000 années-lumière. À l’œil nu, une étoile un peu floue. Au zoom, un nid d’abeilles lumineux.',
+'Oméga du Centaure': 'Le plus gros amas d’étoiles de notre galaxie : environ dix millions de soleils dans une seule boule. C’est peut-être le cœur d’une petite galaxie que la Voie lactée a avalée.',
+'Nébuleuse de la Carène': 'Un immense nuage rose où naissent des étoiles géantes, bien plus grand que la nébuleuse d’Orion. En son sein, l’étoile Êta de la Carène a connu une énorme éruption vers 1840. Pendant quelques années, elle a été l’une des plus brillantes du ciel.',
+'Sac de Charbon': 'Un trou noir dans la Voie lactée ? Non : un nuage de poussière qui cache les étoiles derrière lui. C’est l’une des rares choses que l’on voit dans le ciel parce qu’elle est sombre.',
+'Voie lactée': 'Les San racontent qu’une jeune fille, fâchée contre sa mère à propos de racines grillées, a lancé les braises et les cendres vers le ciel. Les cendres sont devenues ce grand chemin blanc, et les racines, les étoiles rouges et blanches. C’est notre galaxie vue de l’intérieur : des milliards de soleils, trop loin pour être séparés à l’œil nu.',
+'Centre de la Voie lactée': 'Tu regardes le cœur de notre galaxie. À environ 26 000 années-lumière dans cette direction se cache un trou noir de quatre millions de fois la masse du Soleil.',
+'Galaxie d’Andromède': 'L’objet le plus lointain que l’on voie facilement à l’œil nu : sa lumière est partie il y a deux millions et demi d’années, quand les premiers humains taillaient leurs premiers outils.',
+'Lune': 'Un peuple khoïkhoï l’appelle celle qui revient, et l’on dansait à la nouvelle lune comme à la pleine lune. Regarde bien : vue d’ici, elle est à l’envers par rapport à la Belgique. Le bord entre l’ombre et la lumière est le meilleur endroit pour voir les cratères.',
+'Saturne': 'La planète aux anneaux. À l’œil nu, c’est un point doré et calme, qui ne scintille presque pas. Il faut une petite lunette pour bien séparer les anneaux.',
+'Jupiter': 'La plus grosse planète du système solaire : plus de mille Terres y entreraient. Avec ton zoom à 300 millimètres, tu peux voir ses quatre grandes lunes, alignées comme des perles. Galilée les a découvertes en 1610.',
+'Mars': 'Son rouge vient de la rouille, comme celui des dunes du Namib : du fer oxydé. Compare sa couleur à celle des étoiles autour, la différence saute aux yeux.',
+'Vénus': 'L’astre le plus brillant après le Soleil et la Lune. Elle a l’air douce, mais il y fait plus de 450 degrés, sous un ciel de nuages acides.',
+'Mercure': 'La planète la plus rapide : elle fait le tour du Soleil en 88 jours. Elle reste toujours près de lui, on ne la voit donc qu’au crépuscule ou à l’aube.',
+'Antarès': 'Le cœur du Scorpion. Son nom veut dire rival de Mars, parce qu’elle est presque aussi rouge que la planète.',
+Cru: 'Croix du Sud', Ori: 'Orion', Tuc: marins + ' Le Toucan abrite pourtant deux trésors : le Petit Nuage de Magellan et l’amas 47 Tucanae.',
+Car: argo + ' Canopus en est l’étoile la plus brillante.', Pup: argo, Vel: argo,
+Men: 'La seule constellation nommée d’après un lieu réel : la montagne de la Table, au Cap. Nicolas-Louis de Lacaille y observait le ciel vers 1751. Le Grand Nuage de Magellan lui sert de nappe de brume.',
+Ant: lacaille, Cae: lacaille, Cir: lacaille, For: lacaille, Hor: lacaille, Mic: lacaille, Nor: lacaille, Oct: lacaille + ' L’Octant contient le pôle sud du ciel : tout tourne autour de lui.', Pic: lacaille, Pyx: lacaille, Ret: lacaille, Scl: lacaille, Tel: lacaille,
+Aps: marins, Cha: marins, Dor: marins, Gru: marins, Hyi: marins, Ind: marins, Mus: marins, Pav: marins, Phe: marins, TrA: marins, Vol: marins,
+Eri: 'Un fleuve d’étoiles qui serpente depuis le pied d’Orion jusqu’à Achernar, tout au sud. Depuis la Belgique, on ne voit jamais son embouchure.',
+CMa: 'Le chien de chasse d’Orion. Sirius brille sur son poitrail. À quelques degrés de là, une jumelle suffit pour voir l’amas M41.',
+Tau: 'Zeus déguisé en taureau pour enlever Europe. Son œil est Aldébaran, et les Pléiades brillent sur son épaule.',
+Cet: 'Le monstre marin envoyé dévorer Andromède. Il cache Mira, une étoile qui disparaît à l’œil nu puis revient, en onze mois environ.',
+Leo: 'Le lion de Némée, vaincu par Hercule. Vu d’ici, il est couché sur le dos.',
+Gem: 'Castor et Pollux, les jumeaux. Pour les San, ces deux étoiles sont les femmes d’un éland, l’étoile Procyon.',
+Sco: 'L’ennemi d’Orion. Les dieux les ont placés aux deux bouts du ciel : quand l’un se lève, l’autre se couche.',
+Cen: 'Une créature mi-homme, mi-cheval. Son pied avant porte l’étoile la plus proche du Soleil.',
+Sgr: 'L’archer vise le cœur du Scorpion. Derrière lui se trouve le centre de notre galaxie.',
+Peg: 'Le cheval ailé né du sang de Méduse. Son grand carré presque vide est facile à repérer.',
+And: 'La princesse enchaînée au rocher, sauvée par Persée. Une tache floue à ses pieds est une galaxie entière.',
+Per: 'Le héros qui tient la tête de Méduse. L’œil du monstre est Algol, une étoile qui faiblit tous les trois jours environ, quand une autre passe devant elle.',
+Lep: 'Un lièvre, caché aux pieds du chasseur Orion.', PsA: 'Un poisson qui boit l’eau du Verseau. Fomalhaut, son étoile brillante, veut dire la bouche du poisson.',
+Hya: 'La plus grande des 88 constellations : de la tête à la queue, elle s’étire sur plus d’un quart du tour du ciel.'
+};
+}

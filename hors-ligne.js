@@ -9,7 +9,8 @@ async function complet() {
 }
 (async () => {
   if (!('serviceWorker' in navigator)) return rate();
-  const deja = await complet();
+  const deja = await complet(), pilote = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (pilote) self.direCiel?.('Nouvelle version prête : ferme l’app et rouvre-la.', 9000); });
   if (deja && navigator.serviceWorker.controller) pret(false);
   try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; if (await complet()) { if (!deja) pret(true); else pret(false); } else rate(); }
   catch (e) { if (!deja) rate(); }
