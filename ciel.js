@@ -479,29 +479,31 @@ self.direCiel = dire;
 /* ---------- histoires et voix ---------- */
 const RECITS = self.HISTOIRES || {};
 const recit = c => { const h = RECITS[c.n] || RECITS[c.c], l = typeof h === 'string' ? RECITS[h] : h; return l && l.map(([t, v]) => [t.replace(/ ([:?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'), v]); };
-// Dans Claude, une voix de Claude raconte (réseau nécessaire). Ailleurs et hors ligne, c'est la voix de l'iPhone.
-let voixClaude = null, attenteVoix = null, enLecture = null, boiteLue = null, jeton = 0;
-if (window.claude?.use) attenteVoix = window.claude.use('tts').then(t => { voixClaude = t; t?.onLine?.(({line, id}) => eclairer(+(id ?? line))); }).catch(() => {});
+// Une seule voix : celle de Claude. Elle n'existe que dans Claude, avec du réseau. Il n'y a volontairement aucune voix de secours.
+const CLAUDE_URL = 'https://claude.ai/artifact/9CbqZGSwqbT1682Y1EJ1k5', DANS_CLAUDE = !!window.claude?.use;
+const ECOUTER = DANS_CLAUDE ? 'Écouter' : 'Écouter dans Claude';
+const nomCourt = n => 'conte-' + n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let voixClaude = null, attenteVoix = null, etatVoix = 'idle', enLecture = null, boiteLue = null, jeton = 0;
+if (DANS_CLAUDE) attenteVoix = window.claude.use('tts').then(t => { voixClaude = t; t?.onLine?.(({line, id}) => eclairer(+(id ?? line))); t?.onState?.(e => etatVoix = e.state); }).catch(() => {});
 function ecrire(boite, lignes) { boite.replaceChildren(...(lignes || []).map(([t]) => el('p', '', t))); boite.classList.remove('lit'); }
 function eclairer(n) { if (!boiteLue) return; [...boiteLue.children].forEach((p, k) => p.classList.toggle('on', k === n)); boiteLue.children[n]?.scrollIntoView({block: 'center', behavior: calme ? 'auto' : 'smooth'}); }
-function repos() { if (enLecture) enLecture.textContent = 'Écouter'; boiteLue?.classList.remove('lit'); enLecture = boiteLue = null; majMusique(); }
-function taire() { jeton++; if (enLecture) { try { voixClaude?.stop(); } catch {} if ('speechSynthesis' in self) speechSynthesis.cancel(); } repos(); }
-const parIphone = (lignes, j) => new Promise((ok, non) => {
-  if (!('speechSynthesis' in self)) { non({code: 'absente'}); return; }
-  const n = v => (/premium|enhanced|améliorée/i.test(v.name + v.voiceURI) ? 4 : 0) + (v.localService ? 2 : 0) + (/fr.BE|fr.FR/i.test(v.lang) ? 1 : 0), v = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => n(b) - n(a))[0];
-  self.enoncesCiel = lignes.map(([t, rate], k) => { const u = new SpeechSynthesisUtterance(t); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = rate; u.onstart = () => { if (j === jeton) eclairer(k); }; u.onerror = non; if (k === lignes.length - 1) u.onend = ok; speechSynthesis.speak(u); return u; });
-});
+function repos() { if (enLecture) enLecture.textContent = ECOUTER; boiteLue?.classList.remove('lit'); enLecture = boiteLue = null; majMusique(); }
+function taire() { jeton++; if (enLecture) voixClaude?.stop()?.catch?.(() => {}); repos(); }
 const PANNES = {rate_limited: 'Trop d’écoutes d’affilée : attends un peu, puis réessaie.', busy: 'Une autre voix est en cours. Réessaie dans un instant.', not_granted: 'La lecture vocale est désactivée pour cette page.'};
-async function raconter(lignes, bouton, boite) {
-  const meme = enLecture === bouton; taire(); if (meme || !lignes) return;
-  const j = jeton; enLecture = bouton; boiteLue = boite; bouton.textContent = 'Arrêter'; boite.classList.add('lit'); majMusique(); envol();
+const SON = 'Touche le bouton son qui apparaît dans un coin de l’écran pour entendre la voix.';
+async function raconter(c, bouton, boite) {
+  const lignes = recit(c), meme = enLecture === bouton; taire(); if (meme || !lignes) return;
+  if (!DANS_CLAUDE) { if (navigator.onLine === false) dire('La voix a besoin de réseau. Hors ligne, tu as le texte et la musique.', 5000); else window.open(`${CLAUDE_URL}#${nomCourt(c.n)}`, '_blank'); return; }
+  const j = jeton; enLecture = bouton; boiteLue = boite; bouton.textContent = 'Arrêter'; majMusique();
+  let rappel = 0;
   try {
-    if (attenteVoix && !voixClaude) await Promise.race([attenteVoix, new Promise(f => setTimeout(f, 4000))]);
-    if (j !== jeton) return;
-    if (voixClaude) await voixClaude.speak(lignes.map(([text, rate], k) => ({text, rate, id: String(k), voice: 'buttery', language: 'fr'}))); else await parIphone(lignes, j);
+    if (!voixClaude) { bouton.textContent = 'La voix arrive…'; await Promise.race([attenteVoix, new Promise(f => setTimeout(f, 60000))]); if (j !== jeton) return; bouton.textContent = 'Arrêter'; }
+    if (!voixClaude) { dire('La voix n’est pas disponible dans ce navigateur. Ouvre « Ciel de Namibie » dans l’app Claude.', 8000); repos(); return; }
+    boite.classList.add('lit'); envol(); rappel = setTimeout(() => { if (j === jeton && etatVoix === 'starting') dire(SON, 9000); }, 3000);
+    await voixClaude.speak(lignes.map(([text, rate], k) => ({text, rate, id: String(k), voice: 'buttery', language: 'fr'})));
     if (j === jeton) envol();
-  } catch (e) { if (j === jeton) dire(PANNES[e?.code] || (voixClaude ? 'La voix s’est arrêtée. Vérifie le réseau et réessaie.' : 'La voix n’a pas démarré. Réessaie.')); }
-  if (j === jeton) repos();
+  } catch (e) { if (j === jeton && !(e?.code === 'stopped' && /viewer_stopped|hidden|interrupted/.test(e.reason))) dire(PANNES[e?.code] || (e?.code === 'stopped' ? SON : 'La voix s’est arrêtée. Vérifie le réseau et réessaie.'), 7000); }
+  clearTimeout(rappel); if (j === jeton) repos();
 }
 
 /* ---------- musique d'étoiles : nappe et clochettes fabriquées dans la page ---------- */
@@ -544,11 +546,12 @@ function montrerPhoto(f) {
   $('xT').textContent = x.t; $('xF').textContent = `f/${String(x.N).replace('.', ',')}`; $('xI').textContent = x.iso; $('xN').textContent = x.note;
 }
 $('focales').append(...FOCALES.map(([f]) => { const b = el('button', '', `${f} mm`); b.dataset.f = f; b.onclick = () => montrerPhoto(f); return b; }));
-$('fiche').onclick = () => {
-  if (!visee) return; const c = visee, [alt, az] = altAz(hor(c.v)), r = recit(c); ouvrir('fH'); ficheC = c;
+function montrerFiche(c) {
+  const [alt, az] = altAz(hor(c.v)), r = recit(c); ouvrir('fH'); ficheC = c;
   $('hT').textContent = c.n; $('hS').textContent = `${c.s} · ${round(alt)}° de haut, ${dirTxt(az)}`; ecrire($('hR'), r); $('hR').hidden = $('hB').hidden = !r; montrerPhoto(focaleIdeale(c.n));
-};
-$('lire').onclick = () => raconter(recit(ficheC), $('lire'), $('hR'));
+}
+$('fiche').onclick = () => { if (visee) montrerFiche(visee); };
+$('lire').onclick = () => raconter(ficheC, $('lire'), $('hR'));
 
 /* ---------- visite guidée ---------- */
 let visite = null;
@@ -564,12 +567,23 @@ function etape() {
   const {e, i} = visite, c = e[i], [alt, az] = altAz(hor(c.v()));
   but = c; if (!capteurs) { vers = {az, alt: min(alt, 85)}; elan = null; vue.fov = c.n === 'Voie lactée' ? 110 : 88; }
   $('vT').textContent = c.n; $('vS').textContent = `Étape ${i + 1} sur ${e.length} · ${round(alt)}° de haut, ${dirTxt(az)}${capteurs ? '. Suis la flèche.' : ''}`; ecrire($('vR'), recit(c)); $('vN').textContent = i + 1 < e.length ? 'Suivant' : 'Terminer';
-  $('fV').querySelector('.corps').scrollTop = 0; taire(); if (E.A) raconter(recit(c), $('vL'), $('vR')); sale = true;
+  $('fV').querySelector('.corps').scrollTop = 0; taire(); if (E.A && DANS_CLAUDE) raconter(c, $('vL'), $('vR')); sale = true;
 }
-$('bV').onclick = lancerVisite; $('vL').onclick = () => raconter(recit(visite.e[visite.i]), $('vL'), $('vR'));
+$('bV').onclick = lancerVisite; $('vL').onclick = () => raconter(visite.e[visite.i], $('vL'), $('vR'));
 $('vN').onclick = () => { if (++visite.i < visite.e.length) etape(); else { but = null; fermer(); sale = true; } };
 $('fV').querySelector('.x').onclick = () => { but = null; fermer(); sale = true; };
 addEventListener('pagehide', taire);
+for (const b of [$('lire'), $('vL')]) b.textContent = ECOUTER;
+if (!DANS_CLAUDE) $('oA').hidden = true;
+
+/* ---------- lien direct vers un conte : #conte-pleiades ---------- */
+function ouvrirConte() {
+  const k = location.hash.slice(1); if (!k.startsWith('conte-') || !etoiles.length) return;
+  const fixes = cibles().map(c => ({n: c.n, s: '', v: c.v()}));
+  const c = [...astres.map(a => ({n: a.n, s: a.b === 'Moon' ? 'notre satellite' : 'planète', v: a.v})), ...OBJETS.map(o => ({n: o[0], s: o[3], v: o.v})), ...noms.filter(x => x.n).map(x => ({n: x.n, s: parId[x.c] || 'étoile', v: x.v})), ...cons.map(x => ({n: x.fr, s: 'constellation', v: x.v, c: x.id})), ...fixes].find(x => nomCourt(x.n) === k);
+  if (!c) return; const [alt, az] = altAz(hor(c.v)); if (!capteurs) vers = {az, alt: clamp(alt, -25, 85)}; montrerFiche(c); sale = true;
+}
+addEventListener('hashchange', ouvrirConte);
 
 /* ---------- position GPS (indisponible dans une page Claude) ---------- */
 if (!window.claude && 'geolocation' in navigator) {
@@ -595,7 +609,7 @@ async function demarrer(garde) {
   $('attente').remove(); taille(); addEventListener('resize', taille); chargerTexture().catch(console.error);
   document.fonts?.ready.then(() => sale = true);
   window.claude?.hot?.snapshot?.(() => ({vue, t: direct ? 0 : tSim}));
-  requestAnimationFrame(boucle);
+  requestAnimationFrame(boucle); ouvrirConte();
   if (mem.get('relance', false)) { mem.set('relance', false); dire('Accès au mouvement accordé. Touche encore une fois « Suivre l’iPhone ».', 8000); }
   try { perms = await window.claude?.use?.('permissions'); if (perms) etatMvt = await perms.state('motion'); } catch {}
 }
